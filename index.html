@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviewer Francisco Dagohoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --card: #111827;
+    --card2: #1a2236;
+    --accent: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  .hero {
+    background: linear-gradient(135deg, #0a0f1e 0%, #1a1040 50%, #0a1a2e 100%);
+    padding: 60px 20px 50px;
+    text-align:center;
+    position:relative;
+    border-bottom: 2px solid var(--accent);
+    overflow:hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245,158,11,0.12) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-badge {
+    display:inline-block;
+    background: linear-gradient(90deg, var(--accent), #fbbf24);
+    color:#000;
+    font-size:0.75rem;
+    font-weight:800;
+    letter-spacing:0.15em;
+    padding:5px 18px;
+    border-radius:100px;
+    margin-bottom:20px;
+    text-transform:uppercase;
+  }
+  .hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2rem,6vw,4rem);
+    font-weight:900;
+    letter-spacing:-0.02em;
+    line-height:1.1;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 40%, #ffffff 70%, #93c5fd 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:12px;
+  }
+  .hero-sub { color:var(--muted); font-size:1rem; font-weight:600; letter-spacing:0.05em; margin-bottom:8px; }
+  .hero-flag { font-size:1.8rem; margin-bottom:4px; }
+  .subject-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:28px; }
+  .pill {
+    padding:8px 18px; border-radius:100px;
+    font-size:0.78rem; font-weight:800; cursor:pointer;
+    letter-spacing:0.03em; text-transform:uppercase;
+    border:2px solid transparent;
+    transition:all 0.25s ease;
+    text-decoration:none;
+  }
+  .pill:hover { transform:translateY(-2px); filter:brightness(1.15); }
+
+  .sticky-nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,15,30,0.95);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:10px 20px;
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+  }
+  .nav-btn {
+    padding:6px 14px; border-radius:8px;
+    font-size:0.72rem; font-weight:800;
+    cursor:pointer; border:1px solid var(--border);
+    background:transparent; color:var(--muted);
+    transition:all 0.2s; letter-spacing:0.04em; text-transform:uppercase;
+  }
+  .nav-btn:hover { color:#fff; }
+
+  .container { max-width:1000px; margin:0 auto; padding:40px 20px 80px; }
+
+  .subject-section { display:none; animation:fadeIn 0.4s ease; }
+  .subject-section.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .subject-header {
+    display:flex; align-items:center; gap:16px;
+    margin-bottom:32px; padding:24px 28px;
+    border-radius:16px; border:1px solid var(--border);
+  }
+  .subject-icon { font-size:2.5rem; }
+  .subject-header h2 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; }
+  .subject-header p { color:var(--muted); font-size:0.9rem; margin-top:4px; }
+
+  .topics-grid { display:grid; gap:20px; }
+  .topic-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .topic-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+  .topic-header {
+    padding:16px 22px;
+    display:flex; align-items:center; gap:12px;
+    cursor:pointer; user-select:none;
+  }
+  .topic-num {
+    width:32px; height:32px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; font-weight:900; flex-shrink:0;
+  }
+  .topic-title { font-size:1rem; font-weight:800; flex:1; }
+  .toggle-icon { color:var(--muted); font-size:1.2rem; transition:transform 0.3s; }
+  .topic-body { padding:20px 22px; display:none; border-top:1px solid var(--border); }
+  .topic-body.open { display:block; animation:fadeIn 0.3s ease; }
+  .toggle-icon.open { transform:rotate(180deg); }
+
+  .definition { background:var(--card2); border-radius:10px; padding:14px 16px; margin-bottom:14px; border-left:3px solid var(--accent); }
+  .definition strong { color:var(--accent); }
+  .formula-box {
+    background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3);
+    border-radius:10px; padding:14px 18px; margin:12px 0;
+    font-family:monospace; font-size:0.95rem; color:#93c5fd; white-space:pre-line;
+  }
+  .example-box {
+    background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.25);
+    border-radius:10px; padding:14px 18px; margin:12px 0;
+  }
+  .example-box .label { color:#34d399; font-size:0.75rem; font-weight:800; letter-spacing:0.1em; margin-bottom:6px; }
+  .note-box {
+    background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.25);
+    border-radius:10px; padding:14px 18px; margin:12px 0;
+  }
+  .note-box .label { color:var(--accent); font-size:0.75rem; font-weight:800; letter-spacing:0.1em; margin-bottom:6px; }
+  h4 { font-size:0.9rem; font-weight:800; color:var(--accent); margin:16px 0 8px; text-transform:uppercase; letter-spacing:0.05em; }
+  ul, ol { padding-left:20px; }
+  ul li, ol li { margin-bottom:7px; line-height:1.6; font-size:0.92rem; color:var(--text); }
+  p { line-height:1.7; font-size:0.92rem; color:var(--text); margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.88rem; }
+  th { background:rgba(255,255,255,0.06); padding:10px 14px; text-align:left; font-weight:800; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid var(--border); }
+  td { padding:9px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">📚 Grade 6 Reviewer</div>
+  <div class="hero-flag">🇵🇭</div>
+  <h1>Reviewer Francisco Dagohoy</h1>
+  <div class="hero-sub">Comprehensive Learning Reviewer • Grade 6 • Philippines</div>
+  <div class="subject-pills" id="subjectPills"></div>
+</div>
+
+<nav class="sticky-nav" id="stickyNav"></nav>
+
+<div class="container">
+
+  <!-- MATH -->
+  <div class="subject-section active" id="sec-math">
+    <div class="subject-header" style="background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(251,191,36,0.05));border-color:rgba(245,158,11,0.3)">
+      <div class="subject-icon">🔢</div>
+      <div><h2 style="color:#fbbf24">Mathematics</h2><p>Volume, Graphs, Probability, and more</p></div>
+    </div>
+    <div class="topics-grid">
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">1</div>
+          <div class="topic-title">Volume of Solid Figures</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="definition"><strong>Volume</strong> — the amount of space a 3D object occupies. Measured in cubic units (cm³, m³, in³).</div>
+          <h4>Key Formulas</h4>
+          <table>
+            <tr><th>Shape</th><th>Formula</th></tr>
+            <tr><td>Rectangular Prism</td><td>V = l × w × h</td></tr>
+            <tr><td>Cube</td><td>V = s³</td></tr>
+            <tr><td>Cylinder</td><td>V = π × r² × h</td></tr>
+            <tr><td>Pyramid</td><td>V = ⅓ × B × h</td></tr>
+            <tr><td>Cone</td><td>V = ⅓ × π × r² × h</td></tr>
+            <tr><td>Sphere</td><td>V = 4/3 × π × r³</td></tr>
+          </table>
+          <div class="example-box">
+            <div class="label">✏️ Example</div>
+            A box: l=5 cm, w=3 cm, h=4 cm<br>V = 5 × 3 × 4 = <strong>60 cm³</strong>
+          </div>
+          <div class="note-box">
+            <div class="label">💡 Remember</div>
+            π ≈ 3.14 or 22/7. B = area of the base. Always label your answer with cubic units!
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">2</div>
+          <div class="topic-title">Cubic Units & Kilowatt-Hour (kWh)</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <h4>Cubic Units</h4>
+          <table>
+            <tr><th>Unit</th><th>Equivalent</th></tr>
+            <tr><td>1 cm³</td><td>1 milliliter (mL)</td></tr>
+            <tr><td>1 dm³</td><td>1 liter (L)</td></tr>
+            <tr><td>1 m³</td><td>1,000 liters</td></tr>
+          </table>
+          <h4>⚡ Kilowatt-Hour (kWh)</h4>
+          <div class="definition"><strong>kWh</strong> — unit of electrical energy. Used by Meralco to measure electricity consumption.</div>
+          <div class="formula-box">kWh = Power (kW) × Time (hours)
+1 kilowatt (kW) = 1,000 watts</div>
+          <div class="example-box">
+            <div class="label">✏️ Example</div>
+            A 100W (= 0.1 kW) bulb used for 10 hours:<br>
+            kWh = 0.1 × 10 = <strong>1 kWh</strong><br>
+            If ₱12 per kWh → Cost = 1 × ₱12 = <strong>₱12.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">3</div>
+          <div class="topic-title">Pie Graph (Circle Graph)</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="definition"><strong>Pie Graph</strong> — a circular chart divided into sectors to show how a whole is divided into parts.</div>
+          <div class="formula-box">Degree = (Part ÷ Whole) × 360°
+Percentage = (Part ÷ Whole) × 100%
+All parts must total 360° or 100%</div>
+          <div class="example-box">
+            <div class="label">✏️ Example — 40 students: Math=15, Science=10, English=8, Others=7</div>
+            Math degree = (15÷40) × 360° = <strong>135°</strong><br>
+            Math percent = (15÷40) × 100% = <strong>37.5%</strong>
+          </div>
+          <h4>Reading a Pie Graph</h4>
+          <ul>
+            <li>Read the title first</li>
+            <li>Check legend/labels for each slice</li>
+            <li>Bigger slice = bigger share/value</li>
+            <li>All percentages must add to 100%</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">4</div>
+          <div class="topic-title">Using and Interpreting Data</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <h4>Types of Graphs</h4>
+          <table>
+            <tr><th>Graph</th><th>Best Used For</th></tr>
+            <tr><td>Bar Graph</td><td>Comparing categories</td></tr>
+            <tr><td>Line Graph</td><td>Change over time</td></tr>
+            <tr><td>Pie/Circle Graph</td><td>Parts of a whole</td></tr>
+            <tr><td>Pictograph</td><td>Using pictures/symbols</td></tr>
+          </table>
+          <h4>Measures of Central Tendency</h4>
+          <div class="formula-box">Mean = Sum of all values ÷ Number of values
+Median = Middle value (arranged in order)
+Mode = Most frequently occurring value
+Range = Highest − Lowest value</div>
+          <div class="example-box">
+            <div class="label">✏️ Scores: 85, 90, 78, 90, 95</div>
+            Mean = (85+90+78+90+95) ÷ 5 = <strong>87.6</strong><br>
+            Median (arranged: 78,85,<strong>90</strong>,90,95) = <strong>90</strong><br>
+            Mode = <strong>90</strong> (appears twice)
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">5</div>
+          <div class="topic-title">Relationship Between Quantities</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <table>
+            <tr><th>Type</th><th>Description</th><th>Formula</th></tr>
+            <tr><td><strong>Direct Proportion</strong></td><td>Both increase or decrease together</td><td>a/b = c/d</td></tr>
+            <tr><td><strong>Inverse Proportion</strong></td><td>One increases, the other decreases</td><td>a × b = c × d</td></tr>
+          </table>
+          <div class="example-box">
+            <div class="label">✏️ Direct — 3 pens cost ₱45. How much for 7 pens?</div>
+            3/45 = 7/x → x = (7 × 45) ÷ 3 = <strong>₱105</strong>
+          </div>
+          <div class="example-box">
+            <div class="label">✏️ Inverse — 6 workers finish in 4 days. How long for 8 workers?</div>
+            6 × 4 = 8 × x → x = 24 ÷ 8 = <strong>3 days</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">6</div>
+          <div class="topic-title">Referring Situations (Word Problems)</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <h4>QDAS Method</h4>
+          <ul>
+            <li><strong>Q</strong> — What is Asked?</li>
+            <li><strong>D</strong> — What Data is given?</li>
+            <li><strong>A</strong> — What Algorithm/Operation to use?</li>
+            <li><strong>S</strong> — Solve and check</li>
+          </ul>
+          <h4>Key Words → Operations</h4>
+          <table>
+            <tr><th>Keywords</th><th>Operation</th></tr>
+            <tr><td>sum, total, altogether, plus, more than</td><td>Addition (+)</td></tr>
+            <tr><td>difference, less than, how many more, minus</td><td>Subtraction (−)</td></tr>
+            <tr><td>times, product, each, per, at</td><td>Multiplication (×)</td></tr>
+            <tr><td>divided, quotient, shared equally</td><td>Division (÷)</td></tr>
+          </table>
+          <div class="note-box">
+            <div class="label">💡 Tip</div>
+            Always write the number sentence before solving. Include the unit in your final answer!
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">7</div>
+          <div class="topic-title">Chance and Probability</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="definition"><strong>Probability</strong> — the likelihood that an event will happen. Range: 0 (impossible) to 1 (certain).</div>
+          <div class="formula-box">P(event) = Favorable outcomes ÷ Total outcomes</div>
+          <table>
+            <tr><th>Term</th><th>Value</th><th>Meaning</th></tr>
+            <tr><td>Impossible</td><td>0</td><td>Cannot happen</td></tr>
+            <tr><td>Unlikely</td><td>Close to 0</td><td>Rarely happens</td></tr>
+            <tr><td>Equally Likely</td><td>1/2</td><td>50-50 chance</td></tr>
+            <tr><td>Likely</td><td>Close to 1</td><td>Often happens</td></tr>
+            <tr><td>Certain</td><td>1</td><td>Always happens</td></tr>
+          </table>
+          <div class="example-box">
+            <div class="label">✏️ Rolling a die (1–6)</div>
+            P(4) = 1/6 &nbsp;|&nbsp; P(even) = 3/6 = <strong>1/2</strong> &nbsp;|&nbsp; P(7) = 0 <strong>(impossible)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">8</div>
+          <div class="topic-title">Theoretical Probability</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="definition"><strong>Theoretical Probability</strong> — what SHOULD happen based on math/logic (before experimenting).</div>
+          <div class="definition"><strong>Experimental Probability</strong> — what ACTUALLY happened during trials.</div>
+          <div class="formula-box">Theoretical P = Favorable outcomes ÷ Total possible outcomes
+Experimental P = Times event occurred ÷ Total number of trials</div>
+          <div class="example-box">
+            <div class="label">✏️ Coin Toss</div>
+            Theoretical P(heads) = 1/2 = 50%<br>
+            If tossed 10 times → got 6 heads → Experimental P = 6/10 = 60%<br>
+            More trials = experimental P gets closer to theoretical P
+          </div>
+          <h4>Sample Space</h4>
+          <p>All possible outcomes. Flipping 2 coins → {HH, HT, TH, TT} = 4 outcomes<br>
+          P(both heads) = 1/4</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ENGLISH -->
+  <div class="subject-section" id="sec-english">
+    <div class="subject-header" style="background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(99,102,241,0.05));border-color:rgba(59,130,246,0.3)">
+      <div class="subject-icon">📖</div>
+      <div><h2 style="color:#60a5fa">English</h2><p>Verbs, Conjunctions, Persuasive Writing</p></div>
+    </div>
+    <div class="topics-grid">
+
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggle(this)">
+          <div class="topic-num" style="background:rgba(59,130,246,0.2);color:#60a5fa">1</div>
+          <div class="topic-title">Tenses of the Verb</div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="topic-body">
+          <h4>Simple Tenses</h4>
+          <table>
+            <tr><th>Tense</th><th>Usage</th><th>Signal Words</th><th>Example</th></tr>
+            <tr><td><strong>Present</strong></td><td>Habits, facts</td><td>always, every day, usually</td><td>She <em>walks</em> to school.</td></tr>
+            <tr><td><strong>Past</strong></td><td>Completed action</td><td>yesterday, last, ago</td><td>She <em>walked</em> to school.</td></tr>
+            <tr><td><strong>Future</strong></td><td>Will happen</td><td>tomorrow, will, shall, next</td><td>She <em>will walk</em> to school.</td></tr>
+          </table>
+          <h4>Progressive Tenses (is/am/are/was/were + verb-ing)</h4>
+          <table>
+            <tr><th>Tense</th><th>Form</th><th>Example</th></tr>
+            <tr><td>Present Progressive</td><td>is/am/are + -ing</td><td>She <em>is walking</em> now.</td></tr>
+            <tr><td>Past Progressive</td><td>was/were + -ing</td><td>She <em>was walking</em> when it rained.</td></tr>
+            <tr><td>Future Progressive</td><td>will be + -ing</td><td>She <em>will be walking</em> tomorrow.</td></tr>
+          </table>
+          <h4>Perfect Tenses (have/has/had + past participle)</h4>
+          <table>
+            <tr><th>Tense</th><th>Form</th><th>Example</th></tr>
+            <tr><td>Present Perfect</td><td>have/has + PP</td><td>She <em>has walked</em> 5 km today.</td></tr>
+            <tr><td>Past Perfect</td><td>had + PP</td><td>She <em>had walked</em> before it rained.</td></tr>
+            <tr><td>Future Perfect</td><td>will have + PP</td><td>She <em>will have walked</em> by noon.</td></tr>
+          </table>
+          <div class="note-box">
+            <div class="label">💡 Common Irregular Verbs</div>
